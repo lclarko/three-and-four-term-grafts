@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the paper and identify the edition of the supplement you used."
+type: dataset
+title: "Supplementary material for Three- and four-term grafts of rank-23 schemes for 3 × 3 matrix multiplication"
+authors:
+  - family-names: Clark
+    given-names: Lane
+version: "25"
+doi: "10.5281/zenodo.24552190"

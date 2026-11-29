@@ -1,0 +1,181 @@
+name: Verify edition 25
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      EDITION_DOI: https://doi.org/10.5281/zenodo.24552190
+      EDITION_ZIP_SHA256: 1cc0839f77e2074ff9ddd830954474a1fef22455908df44b82944ccf5c3f9878
+      HKS_SHA256: 6f9d4e1755e84ea788583ebb73b9f15766c558354ce00e4f9951aa24245b1b63
+      HELLS_BELLS_COMMIT: 4fb9b38f009f1ee24bab1f40f253902328184517
+      PERMINOV_COMMIT: 500c2942cf213d8506a9be76118d3c8d06ba5c05
+      GIT_NO_REPLACE_OBJECTS: '1'
+    steps:
+      - name: Check out the dispatched commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require the edition 25 commit
+        run: |
+          set -euo pipefail
+          checked_commit=$(git rev-parse HEAD)
+          edition_commit=$(git rev-parse 'refs/tags/edition-25^{commit}')
+          test "$checked_commit" = "$GITHUB_SHA"
+          test "$checked_commit" = "$edition_commit"
+          printf 'Checked commit %s\n' "$checked_commit"
+          printf 'Dispatched ref %s\n' "$GITHUB_REF"
+          printf 'Runner image %s %s\n' "$ImageOS" "$ImageVersion"
+
+      - name: Set up standard CPython 3.15.1
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.15.1'
+          architecture: x64
+          freethreaded: false
+
+      - name: Verify the interpreter and prepare fresh directories
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import platform
+          import sys
+          import sysconfig
+
+          assert platform.python_implementation() == "CPython"
+          assert sys.version_info[:3] == (3, 15, 1)
+          assert not sysconfig.get_config_var("Py_GIL_DISABLED")
+          print(sys.executable)
+          print(sys.version)
+          print(platform.python_build())
+          PY
+          verify_root="$RUNNER_TEMP/grafting-edition-25-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir "$verify_root"
+          mkdir "$verify_root/inputs" "$verify_root/receipts"
+          printf 'VERIFY_ROOT=%s\n' "$verify_root" >> "$GITHUB_ENV"
+
+      - name: Obtain the original formula inputs
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            http://www.algebra.uni-linz.ac.at/research/matrix-multiplication/schemes-tab.tgz \
+            --output "$VERIFY_ROOT/inputs/schemes-tab.tgz"
+          printf '%s  %s\n' "$HKS_SHA256" "$VERIFY_ROOT/inputs/schemes-tab.tgz" | sha256sum --check -
+          curl --fail --location --retry 3 \
+            "https://codeload.github.com/werekorren/fmm_add_reduction/tar.gz/$HELLS_BELLS_COMMIT" \
+            --output "$VERIFY_ROOT/inputs/hells-bells.tar.gz"
+          mkdir "$VERIFY_ROOT/inputs/hells-bells"
+          tar -xzf "$VERIFY_ROOT/inputs/hells-bells.tar.gz" \
+            --strip-components=1 --directory "$VERIFY_ROOT/inputs/hells-bells"
+          git clone --depth 1 --branch v1.0 \
+            https://github.com/dronperminov/rank23_3x3_dataset.git \
+            "$VERIFY_ROOT/inputs/rank23_3x3_dataset"
+          test "$(git -C "$VERIFY_ROOT/inputs/rank23_3x3_dataset" rev-parse HEAD)" = "$PERMINOV_COMMIT"
+
+      - name: Check exact quotient distance five
+        run: |
+          set -euo pipefail
+          python -I -B supplement/four/verify_quotient.py \
+            "$VERIFY_ROOT/inputs/schemes-tab.tgz" \
+            --output "$VERIFY_ROOT/receipts/quotient-receipt.json"
+
+      - name: Reproduce the 526 reference-absent classes
+        working-directory: supplement/reference-comparison/reader
+        run: |
+          set -euo pipefail
+          python -E -S -B import_release.py \
+            --source "$VERIFY_ROOT/inputs/rank23_3x3_dataset" \
+            --output "$VERIFY_ROOT/release-import" \
+            --mode full --cpu-seconds 931 --wall-seconds 965
+          python -E -S -B headline_check.py \
+            --hks "$VERIFY_ROOT/inputs/schemes-tab.tgz" \
+            --hells-bells "$VERIFY_ROOT/inputs/hells-bells/algorithms/hells_bells/333" \
+            --external "$VERIFY_ROOT/release-import/external.jsonl" \
+            --output "$VERIFY_ROOT/headline"
+          cp "$VERIFY_ROOT/headline/summary.json" \
+            "$VERIFY_ROOT/receipts/reference-comparison-summary.json"
+
+      - name: Check the release results and record provenance
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          from collections import Counter
+          import csv
+          from hashlib import file_digest
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["VERIFY_ROOT"])
+          quotient = json.loads((root / "receipts/quotient-receipt.json").read_text())
+          imported = json.loads((root / "release-import/summary.json").read_text())
+          command = json.loads((root / "release-import/command.json").read_text())
+          comparison = json.loads((root / "receipts/reference-comparison-summary.json").read_text())
+          assert command["source_commit"] == imported["source_authentication"]["commit"] == os.environ["PERMINOV_COMMIT"]
+          assert imported["completed"] is True and imported["failures"] == []
+          assert imported["selected_count"] == 62029
+          assert imported["source_authentication"]["consumed_formula_blobs"] == 62029
+          with (root / "release-import/external.jsonl").open("rb") as stream:
+              assert file_digest(stream, "sha256").hexdigest() == "f55a073f6b0d0976c947c8babae75ed3148ea4544ebfdc9203e8de7e1129d17e"
+          assert quotient["status"] == "PASS" and quotient["records"] == 950
+          assert quotient["checked_recorded_steps"] == 2111
+          assert quotient["pairs_with_verified_upper_bound_at_most_four"] == 945
+          assert Counter(row["quotient_distance"] for row in quotient["exceptional_pairs"]) == {4: 1, 5: 4}
+          assert quotient["two_total_example"]["quotient_distance"] == 5
+          assert quotient["block_identities"]["identity_types"] == 2
+          assert comparison["status"] == "PASS"
+          assert comparison["selected_integer_recipes"] == 1483
+          assert comparison["unique_target_classes"] == 1480
+          assert comparison["external_presentations"] == 44126
+          assert comparison["proof_checks"]["positive_symmetries"] == 109
+          assert comparison["proof_checks"]["cross_set_symmetries"] == 3
+          absences = comparison["reference_absences"]
+          assert absences["classes"] == absences["distinct_full_signatures"] == 526
+          counts = absences["counts"]
+          assert (counts["three533_only"], counts["four950_only"], counts["shared"]) == (483, 40, 3)
+          class_list = root / "headline/reference-absences.csv"
+          with class_list.open("rb") as stream:
+              class_list_sha256 = file_digest(stream, "sha256").hexdigest()
+          assert class_list_sha256 == "b0338435d24c780240a525918ed76e5aded8f7bb62f1c76ded0fcda8f172432d"
+          with class_list.open(newline="", encoding="ascii") as stream:
+              assert sum(1 for _ in csv.DictReader(stream)) == 526
+          run_url = f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{os.environ["GITHUB_RUN_ID"]}'
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as stream:
+              stream.write(
+                  "## Edition 25 verification\n\n"
+                  f'- Commit `{os.environ["GITHUB_SHA"]}`\n'
+                  f'- Release tag `edition-25`, dispatched ref `{os.environ["GITHUB_REF"]}`\n'
+                  f'- Supplement {os.environ["EDITION_DOI"]}\n'
+                  f'- Archive SHA-256 `{os.environ["EDITION_ZIP_SHA256"]}`\n'
+                  f'- Runner `{os.environ.get("ImageOS", "unknown")} {os.environ.get("ImageVersion", "unknown")}`\n'
+                  "- Exact quotient distance check **PASS**\n"
+                  "- 526-class comparison **PASS**, split 483/40/3\n"
+                  f'- Class CSV SHA-256 `{class_list_sha256}`\n'
+                  f'- [Workflow run]({run_url})\n'
+              )
+          print("All edition 25 receipt and class-list checks passed.")
+          PY
+
+      - name: Upload verification receipts, class list and importer records
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: edition-25-verification-receipts
+          path: |
+            ${{ env.VERIFY_ROOT }}/receipts/quotient-receipt.json
+            ${{ env.VERIFY_ROOT }}/receipts/reference-comparison-summary.json
+            ${{ env.VERIFY_ROOT }}/headline/reference-absences.csv
+            ${{ env.VERIFY_ROOT }}/release-import/summary.json
+            ${{ env.VERIFY_ROOT }}/release-import/command.json
+          if-no-files-found: error
+          retention-days: 90

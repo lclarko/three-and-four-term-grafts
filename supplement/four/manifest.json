@@ -1,0 +1,58 @@
+{
+  "format": "clark-four-term-pilot-recount-v1",
+  "hks_archive_sha256": "6f9d4e1755e84ea788583ebb73b9f15766c558354ce00e4f9951aa24245b1b63",
+  "panel": {
+    "count": 2000,
+    "first_term": "00008189204cb7ca5634643c7b1e10f3169cb8b92998be3302b2ad8e3ae64e84",
+    "last_term": "1d7807cf7f306c48f716995b66a0e2524059f42dc3dba2f0aaaab1f21363e0c6",
+    "selection": "Lowest 2000 distinct signed TERM digests in bytewise order from authenticated HKS"
+  },
+  "populations": {
+    "all_pilot": {
+      "classes": 7649
+    },
+    "four_increment": {
+      "absent_all_three": 7,
+      "absent_both_references": 48,
+      "absent_prior": 8,
+      "classes": 950
+    },
+    "four_output": {
+      "classes": 6108,
+      "presentations": 10074
+    },
+    "parents": {
+      "classes": 2000,
+      "presentations": 2000
+    },
+    "parents_and_smaller_output": {
+      "classes": 6699
+    },
+    "smaller_output": {
+      "classes": 5439,
+      "presentations": 7571
+    }
+  },
+  "sources_sha256": {
+    "class_closeout": "ff9358acb92f8fddab3d23ce11ee9d9cfbac2ff21ce887b86c1a92bd1ab6b03d",
+    "classification_database": "8410f953d4d1743a5f99d04698c151bed94159a778789ea57519e0e2392943a2",
+    "panel_manifest": "171cab3bb7771b23467bea635615322c82c7046c80b93b29f83208ce6268406e",
+    "recipe_closeout": "9ac5c4e3c9f214f2658f683cf8a6886ff727d24e03572be72563c318d9e2fd12",
+    "recorded_populations_database": "7951c8e801b0f21618a0822d5ce6a155272e842fbc16d7ea87763db9c242e496"
+  },
+  "tables": {
+    "classes.csv.gz": {
+      "bytes": 302501,
+      "sha256": "5737e7b0db0127c339290358cdeaa966c87d01a5b5131fdc96d6f0c31149beaa"
+    },
+    "per-arity.csv": {
+      "bytes": 290,
+      "sha256": "9ad58cdd573f71c9baacc4b2a642a1c557ce31f5a3bc5a19c2170c3162f5884d"
+    },
+    "presentations.csv.gz": {
+      "bytes": 836393,
+      "sha256": "3a60cd01e5eddf8ecb0158231c1ef29d86b4b4d774bc5972dce143815cdb4d69"
+    }
+  },
+  "verification_scope": "Recount retained populations using recorded accepted class assignments and comparison statuses. Parent selection can be reconstructed directly from HKS. This export does not rerun graft enumeration or classification."
+}

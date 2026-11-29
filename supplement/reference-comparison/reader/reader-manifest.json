@@ -1,0 +1,103 @@
+{
+  "builder": {
+    "bytes": 3309,
+    "sha256": "733680761dcafab493a53fc29fe5b78002e7ef64129364f05831904f8e160a0a"
+  },
+  "built_positive_symmetry_certificates": 112,
+  "built_target_classes": 1480,
+  "edition": 21,
+  "files": {
+    "ATTRIBUTION.md": {
+      "bytes": 2955,
+      "sha256": "48c9d1ffd18011d01b0f2cc9b02d162b1a5b4c921af5c598da87e54ecebc0929"
+    },
+    "CITATION.cff": {
+      "bytes": 335,
+      "sha256": "b271bfd3ce57ce77e81e2cfc73b0472d44b30a3056c85a255f9912744bd942ad"
+    },
+    "README.md": {
+      "bytes": 9999,
+      "sha256": "712ee28a47fd159ce472e558d8e9e14433f7744b05a9822144a32f76e0ea98bb"
+    },
+    "RIGHTS.md": {
+      "bytes": 3866,
+      "sha256": "12f6749643fa564f97cffffdf4f73dd8d829699dbaaed9002989e51bf293e7fb"
+    },
+    "headline-certificates.json.gz": {
+      "bytes": 121814,
+      "sha256": "6304258ce5f094b7745c8a4e138751ffe42cfad2da98a663941728745f38d04c"
+    },
+    "headline_check.py": {
+      "bytes": 16778,
+      "sha256": "c57bdd7ff1ab9afec44b39513a40a5fb6bf70743970af52b1503cb46d7271753"
+    },
+    "hks_witnesses.csv": {
+      "bytes": 152203,
+      "sha256": "96542416b6e061cc4a18427f0e5721bed742c8e553d4fb6d05dcba7c13522786"
+    },
+    "import_release.py": {
+      "bytes": 17147,
+      "sha256": "7f1101d36ac1cc795f59b4a2f18683e81e0120241691f2280816052b8568662d"
+    },
+    "paths.csv": {
+      "bytes": 283978,
+      "sha256": "bf0d5a853fb294faea6d98b5b15e6a972f36dbef641095cede2fcd51df59421f"
+    },
+    "replay_example.py": {
+      "bytes": 8208,
+      "sha256": "4102baae7f7551e424707c84131b19a177ac7243f6bbd40fcadc10d79a96fdb4"
+    },
+    "replay_witnesses.py": {
+      "bytes": 26568,
+      "sha256": "fd72037baf2af7bf435d4c2c879587cdf226b9546ddc7facb5607a10ad3de8cf"
+    },
+    "smrt/__init__.py": {
+      "bytes": 102,
+      "sha256": "e7772c27f8a3938c164b8db9f839509c6bb0dcbd9534e9c8d4f741176a5295fe"
+    },
+    "smrt/tensor.py": {
+      "bytes": 1344,
+      "sha256": "99acb70ebf3bef44926b3daac5f56824297d4c41898058d96c509090cff2555d"
+    },
+    "symmetry_check.py": {
+      "bytes": 9034,
+      "sha256": "78c34af801c3caf7258a140a499cfcf042b1f01aa610d09ded5a54fe96bff517"
+    },
+    "verify_paths.py": {
+      "bytes": 12014,
+      "sha256": "83ccfd1775680425dd9924ac551fe8c1a723caff7b7d27d309ca86526f91b065"
+    }
+  },
+  "format": "smrt-perminov-headline-reader-v2",
+  "original_build_elapsed_seconds": 2.7384868753142655,
+  "original_builder": {
+    "bytes": 6242,
+    "sha256": "c72aa0c4cac987462f7eccd297de4e0b401fa492aff9fe7f7473f11c4fb66d52"
+  },
+  "predecessor_reader": {
+    "bytes": 354730,
+    "sha256": "c60a1dd7efac7389275ce0344d896b96b48d322493d405da5448d2dd62885e31"
+  },
+  "previous_reader_sha256": "edf044e2447eabdab5a03c7a5dd117e313599c0a520d01b71b2e2f732ace1c7a",
+  "producing_smrt_revision": "919069980afff0bd48f0a74f7d55a307b2f27a0a",
+  "reader_edition": 25,
+  "scope": "Standard-library reader for the selected grafts. Optional authenticated HKS and Hell's Bells comparisons generate 526 distinct reference-absent classes alongside the Perminov tiers. Source recipes, capsule, importer and copied verification modules retain their edition 24 bytes. Original collections are separate inputs.",
+  "source_authentication": {
+    "commit": "500c2942cf213d8506a9be76118d3c8d06ba5c05",
+    "index_sha256": "aaf4a0ac23aad1575b684d59a497981fa28321d5c11d76763299c36008a70a54",
+    "method": "The importer checks the bytes it parses against Git blob identities read from the pinned commit, with replacement objects disabled. It enforces the index digest and pinned/index/physical JSON path agreement."
+  },
+  "source_comparison_results": {
+    "bytes": 35142351,
+    "sha256": "e682faaf395bbe487a47f68b28d21d1ed1427b340461b66919455a82bd25221d"
+  },
+  "source_edition19_archive_sha256": "21a6abbb6f1687c4b4f34dfb86d239461a79a1e8a1ed330f56a3e4642d7f91a0",
+  "source_import": {
+    "bytes": 23708432,
+    "sha256": "f55a073f6b0d0976c947c8babae75ed3148ea4544ebfdc9203e8de7e1129d17e"
+  },
+  "source_reader_builder": {
+    "bytes": 3917,
+    "sha256": "1a7e5665c0ead4c764cb805595e238d3ae6fa6eb60132372ac37014e195760e3"
+  }
+}
